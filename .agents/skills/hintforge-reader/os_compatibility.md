@@ -8,14 +8,14 @@ Verified against a real per-game guide running on:
 
 - **OS:** Windows 11 Pro
 - **AI bot:** Claude Code (CLI) + Claude Desktop, Pro/Max tier
-- **TTS:** Windows SAPI (Microsoft Zira voice) via PowerShell
+- **TTS:** `edge-tts` neural voices via a PowerShell Stop hook (needs network; no other engine, so if it fails the reply is not spoken)
 - **PTT:** Whisper local transcription via AutoHotkey hotkey
 
 Everything else is **untested but designed to be portable** -- markdown core works anywhere, OS-specific add-ons need adaptation.
 
 ## Known gaps
 
-- **TTS / read-aloud** is Windows SAPI + edge-tts only today. Mac (`say`) and Linux (`piper` / `espeak`) variants are roadmap.
+- **TTS / read-aloud** is Windows + edge-tts only today (network required; no fallback engine). Mac (`say`) and Linux (`piper` / `espeak`) variants are roadmap.
 - **PTT** assumes AutoHotkey, which is Windows-only. Mac/Linux users skip the module.
 - **Screenshots** (`tools/screenshot/`) are Windows-only. Mac/Linux are not supported yet.
 - **Save-watcher default paths** only enumerated for Windows. Mac (`~/Library/Application Support/...`) and Linux (`~/.local/share/...` or Proton compat-data) need per-game research; setup wizard accepts a custom path.

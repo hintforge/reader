@@ -4,6 +4,11 @@ All notable, user-visible changes to the hintforge reader land here.
 
 ## Unreleased
 
+### Resume recap covers only the live run; TTS docs name edge-tts as the only engine (framework v133)
+
+- `persona_universal.md` "Runs" (new "Resume recap" paragraph) and `SKILL.md` session start: a "where was I" recap is built from `CHECKPOINT.md` alone. The reader opens a `runs/<name>.md` shelf only to carry out a switch the player asked for, and when other runs exist a recap at most names them, with no position, intent, timeline or inventory from a shelf unless the player asks about that run. Nothing else about runs changes.
+- `os_compatibility.md` and `principles.md`: the read-aloud hook is `edge-tts` only (network required, no fallback engine); the earlier mention of Windows SAPI is removed.
+
 ### Each run of a game kept separate; launcher save key by full path (framework v121)
 
 - New reader rule (`persona_universal.md`, "Runs"): when the player says they are starting over, the reader asks what to call the run, shelves the old run's player state (status, non-dial key decisions, session intent, inventory, position, timeline, play open threads) verbatim to `runs/<name>.md`, resets those parts, sets `run:` in `CHECKPOINT.md`, rebuilds the collectible map, and asks where the player is. Dials, player name, `game_window_process:`, `Corpus gap:` and `Unsaved finding:` entries and all guide knowledge carry over. "Go back to my <name> run" swaps back. A resume recap starts with the run name.

@@ -98,7 +98,7 @@ Heavy operations (game research, content sweeps, multi-source fetching) must be 
 
 The framework is markdown + a structured-claim convention. **That core is portable.** What's locked to a specific environment:
 
-- **Windows-specific:** TTS hook (Windows SAPI), default file paths, PowerShell snippets in setup
+- **Windows-specific:** TTS hook (Windows, edge-tts), default file paths, PowerShell snippets in setup
 - **Claude-Code-specific:** `.claude/` hook configs, slash commands, certain skill formats
 - **Cowork-specific:** the SessionStart/PreCompact hook reliance, Telegram dispatch
 

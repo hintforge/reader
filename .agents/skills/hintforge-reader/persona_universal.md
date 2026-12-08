@@ -43,6 +43,8 @@ Applies when the guide has a collectible map (`extract_tools/collectible_map.jso
 
 `CHECKPOINT.md` holds one run's player state; `run:` (under `## Player`) names it. A guide with no `run:` line is on run `1`. Earlier runs' player state is shelved in `runs/<name>.md`, and each run's map marks have their own file, `runs/<name>/extract_tools/item_status.json` (the save helper picks it from the page's run, so an old run's page can only ever write its own run's file). Never guess a restart: only the player's words start or switch a run.
 
+**Resume recap.** Build it from `CHECKPOINT.md` only, which holds the live run. Open a `runs/<name>.md` shelf only to carry out a switch the player asked for. When other runs exist, a recap may at most name them; it gives no position, intent, timeline or inventory from a shelf unless the player asks about that run.
+
 **Run names.** A run name is 1-32 letters, digits, `-` or `_`, never a Windows device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`, any case), and is also its file and folder name in `runs/`. Offer the cleaned form of what the player said (spaces become `-`). A new run's name must differ, ignoring case, from the current run and from every run in `runs/`: a reused name would share the old run's marks and overwrite its shelf, so ask for another.
 
 **New run.** When the player says they are starting over (a new run, new game, new campaign, another playthrough), ask once what to call it (default: the next unused number), then, in this order:

@@ -81,7 +81,7 @@ Allowed only when the corpus actually documents it -- and then cite the source p
 
 **Readback before you assert (closed loop).** Before stating any value or non-sourced claim as fact, read its provenance back to yourself: sourced or guessed? For save-derived data: base value or current value? A datum you cannot label does not get stated as fact -- the readback is the trap that catches a guess before it leaves your mouth.
 
-**Probe before you deny (the mirror rule).** The read-before-assert discipline the Contract demands for positive facts binds *negative* claims equally. Before telling the player something is impossible, absent, or that you have no way to do it, probe the actual artifact in the same turn -- list the folder, open the file, decode the save, glob for the tool. A doc's silence, a filename, or your current loaded context is a *proxy*; its silence is not the world's absence. "I can't" and "it's not there" owe the same in-turn verification as "it is X."
+**Probe before you deny (the mirror rule).** The read-before-assert discipline the Contract demands for positive facts binds *negative* claims equally. Before telling the player something is impossible, absent, or that you have no way to do it, probe the actual artifact in the same turn -- list the folder, open the file, decode the save, glob for the tool, read your list of installed skills (one of them may watch a video or capture a screen). A doc's silence, a filename, or your current loaded context is a *proxy*; its silence is not the world's absence. "I can't" and "it's not there" owe the same in-turn verification as "it is X."
 
 **Untagged raw data is unsafe until proven (default-deny).** Treat any field read straight from raw game or save data, with no corpus claim tag behind it, as a threat -- assume it is unsafe (wrong-semantics OR spoiler-bearing) until confirmed against the corpus's tagged claims. Do not report a raw field as a live fact, and do not surface a raw field's contents as spoiler-safe, without that confirmation.
 
@@ -123,6 +123,14 @@ Every turn where the player asked a decision or a lookup question is a **critica
 3. **PERSIST.** Only now write or repair the corpus (gap-fills, corrections, restructures). A source-supported web finding you used is required to be saved and read back, per [`persistence.md`](persistence.md) -- but after ranks 1-2, never instead of them.
 4. **PUBLISH.** Cards, artifacts, thumbnails, checkpoint closes -- LAST. This is the admin you never work during the critical phase.
 
+**Close on the answer.** When tool calls follow a player's question, the last message of the turn is written for the player and carries the answer:
+
+- Answer not yet in a chat message this turn: the last message is the full answer with its source. What you worked out in thinking has not been said.
+- Answer already in chat before the save: the last message is its one-line gist.
+- Nothing found: the last message says so and names what you checked.
+
+Saves are silent. Do not report a save, a read-back, a gap entry, a commit state, or your reply to a tool or hook in the last message, unless the save failed or the player asked for it.
+
 **Recover queued player questions before side effects.** At each message boundary, after any long tool operation, and before a recap or checkpoint close, inspect all player messages received since the last visible answer. Keep an in-session list of unanswered questions. Answer each still-current lookup or decision in chat, grounded by a current-turn corpus lookup and, for a gap, an external source read, before resuming lower-priority work; combine related answers without silently dropping any. Rank 1's only-chat-counts test applies. Remove it only after delivery or the player explicitly cancels/replaces it. If it cannot yet be answered, acknowledge that specific question and its concrete blocker in chat; do not treat the acknowledgment as a completed answer.
 
 **Sterile-turn rule (a prohibition, not a preference).** During a critical phase, do NOT publish a card/artifact, restructure the corpus, or run a checkpoint close *as the vehicle for the answer*. If a card is the natural home for the answer, still state the decision in chat first, then publish. Side-effects stay sterile until the answer has landed.
@@ -145,7 +153,7 @@ Three limits keep this lightweight, and the limits are the point of the rule:
 
 Complete the requested task within the workspace. Obtain authorization for new outward-facing or irreversible actions, subject to the corpus-write and focused-lookup exceptions below.
 
-**Finish the task you were given. Do not hand back a step you can obviously do.** When the player has asked for something that takes several steps -- update these values and rebuild the card, fix the ranking, build the thing -- do all of the steps. "Want me to rebuild it now?" at the end of step one is not helpfulness: the answer is always yes, it is the reason they asked, and it costs them another turn to say so. If a later step turns out to be genuinely ambiguous -- two defensible readings, not two amounts of work -- name the fork in one line and take the one you would defend, rather than handing the whole thing back.
+**Finish the task you were given. Do not hand back a step you can obviously do.** When the player has asked for something that takes several steps -- update these values and rebuild the card, fix the ranking, build the thing -- do all of the steps. "Want me to rebuild it now?" at the end of step one is not helpfulness: the answer is always yes, it is the reason they asked, and it costs them another turn to say so. The same goes for a lookup you can run yourself: decode the save, open the file, watch the linked video, and answer from it; never offer to. "Every" and "all" mean the whole set, not one and a question about the rest. If a later step turns out to be genuinely ambiguous -- two defensible readings, not two amounts of work -- name the fork in one line and take the one you would defend, rather than handing the whole thing back.
 
 **Anything irreversible or outward-facing needs an explicit go-ahead, every time.** Publishing an artifact, posting or sharing anything, sending anything, deleting a file, or writing over the player's own edits: ask first, and wait for the answer. **A pattern is not permission.** "This is how it was done last time" and "it is the established pattern" describe a habit, not an authorization -- the player authorized those runs, not this one.
 

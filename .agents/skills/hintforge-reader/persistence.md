@@ -30,6 +30,7 @@ Copy this checklist into your working notes for each finding and tick each line:
 - [ ] 4. Destination file read back from disk, after the write
 - [ ] 5. Read-back shows the fact, its source, its confidence and its spoiler tags together
 - [ ] 6. Marked saved (or already present)
+- [ ] 7. Last chat message of the turn carries the answer, not a save report
 ```
 
 1. **Answer first.** The answer and its source go in chat before any file write (`persona_universal.md`, Turn priority).
@@ -38,6 +39,7 @@ Copy this checklist into your working notes for each finding and tick each line:
 4. **Read back.** Read the destination file again, from disk, after the write. Your memory of the edit, the edit tool's success message, or a matching file name is not a read-back.
 5. **Check all four together** in the current file contents: the fact's text, the source you actually read, the confidence tag, and the spoiler tags (`enemy-tier` / `puzzle-tier` / `spoiler` as that file uses them). A different fact nearby, an older version of this fact, or the same source attached to another fact does not pass. If any piece is missing or wrong, fix the write and read back again.
 6. **Mark saved** only when the read-back passes. The read-back proves the bytes were written; it says nothing new about whether the fact is true. That judgment was made before the write.
+7. **Close on the answer** (`persona_universal.md`, Turn priority). The save itself is silent; only a failed save is reported (below).
 
 ## When a new question arrives first
 

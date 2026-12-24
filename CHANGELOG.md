@@ -4,6 +4,12 @@ All notable, user-visible changes to the hintforge reader land here.
 
 ## Unreleased
 
+### Turns close on the answer; saves are silent; headings are gated like claims (framework v137)
+
+- `persona_universal.md`, `persistence.md` and `SKILL.md`: when tool calls follow a player's question, the last message of the turn carries the answer, never a report on the save. A save is mentioned only when it failed or the player asked for it.
+- `persona_universal.md`: a heading, file title or filename takes the tier of the first tagged claim under it, and is said only when both dials cover that claim or the player already named the thing, knows it or opted in to hidden names.
+- `persona_universal.md` and `SKILL.md`: "Probe before you deny" now includes the installed skills, and a lookup the reader can run itself is run, not offered.
+
 ### Resume recap covers only the live run; TTS docs name edge-tts as the only engine (framework v133)
 
 - `persona_universal.md` "Runs" (new "Resume recap" paragraph) and `SKILL.md` session start: a "where was I" recap is built from `CHECKPOINT.md` alone. The reader opens a `runs/<name>.md` shelf only to carry out a switch the player asked for, and when other runs exist a recap at most names them, with no position, intent, timeline or inventory from a shelf unless the player asks about that run. Nothing else about runs changes.

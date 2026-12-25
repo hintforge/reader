@@ -45,7 +45,7 @@ python T/test_map.py artifacts/full_map.html --config extract_tools/collectible_
 | `coords` | `{"kind": "lnglat", "projection": {"name": "web_mercator", "z", "x0", "y0"}}` or `{"kind": "pixels", "positions": "<file>"}` |
 | `grid` | optional: `{"x0", "y0", "cell", "cols": "ABCDEFGH", "rows"}` in source coordinates; adds grid lines and a `cell` (C3) per item |
 | `numbering` | `{"mode": "reading_order"}` (needs `grid`: north to south, then west to east, over the whole map) or `{"mode": "source"}` (the catalog's own `number`) |
-| `categories[]` | `category`, `letter`, `name`, `color` (`[r,g,b]` or CSS), `shape` (`circle`/`square`), `code` (format, default `{letter}{number}`), `title` (detail heading, default `{cat_short}`; `{x!l}` lower-cases), `where_label`, `kinds` (split one category into chips: each `{"cat", "name", "color", "shape", "when"}`; first match wins, no `when` = fallback), `orbit` (`{"field", "slots": {value: -1/0/1}, "scale"}`: draws the item on a small arc above its spot, e.g. chests over their arena) |
+| `categories[]` | `category`, `letter`, `name`, `color` (`[r,g,b]` or CSS), `icon` (a name from `icons.json`, see Icons), `shape` (`circle`, or `square` for a frame round the icon), `code` (format, default `{letter}{number}`), `title` (detail heading, default `{cat_short}`; `{x!l}` lower-cases), `where_label`, `kinds` (split one category into chips: each `{"cat", "name", "color", "icon", "shape", "when"}`; first match wins, no `when` = fallback), `orbit` (`{"field", "slots": {value: -1/0/1}, "scale"}`: draws the item on a small arc above its spot, e.g. chests over their arena) |
 | `fields` | `{page field: catalog field}` copied onto each item (`zone`, `anchor`, `number`, `window`, `source_url`, ...) |
 | `spoilers[]` | `{"when", "action": "blank" or "fold", "why"}`; first match wins. Fold keeps the text behind a click and says why |
 | `detail_shows_where`, `row_text_max` | show the catalog text in the detail panel; cut list rows to N characters (0 = no cut) |
@@ -54,13 +54,24 @@ python T/test_map.py artifacts/full_map.html --config extract_tools/collectible_
 | `no_position[]` | `{"when", "text"}`: why an item has no dot, shown in its detail |
 | `short_names` | `{id: text}`: a short list label that replaces `where` |
 | `guide_entries` | optional: read the guide's own collectible tables (`files` globs, `rows[]` regexes with named groups `code`, `name`, `gw`, `tags`, optional `tier`, `why`, `gw_prefix`, `name_strip`; `notes` regex with `code`, `note`, `tags` and a `label`) so the detail panel shows the guide's words and links its file |
-| `landmarks` | optional: named places from a MapGenie location dump: `file`, `kinds[]` (`id` = MapGenie category id, `kind`, `label`, `letter`, `fill`, `txt`, `title`), `detail` (`regex`, `template` with `{n}` and `{word}`) |
+| `effects` | optional: `{category: {"label", "by_name": {item name: {"text", "fold"}}, "tail"}}`: a fixed fact shown in the item's detail (what it does once found); `fold` keeps it behind a click and says why |
+| `landmarks` | optional: named places from a MapGenie location dump: `file`, `kinds[]` (`id` = MapGenie category id, `kind`, `label`, `letter`, `icon`, `fill`, `txt`, `title`; the icon sits on a diamond), `detail` (`regex`, `template` with `{n}` and `{word}`) |
 | `views[]`, `start_view` | buttons that fit the map to a box: `"image"`, `{"grid_pad": px}`, `{"items_pad": px}`, `{"coords": [x0, y0, x1, y1]}` |
 | `zoom_limits`, `style`, `text` | zoom range in picture pixels; `sidebar_width`, `map_bg`, `code_min_width`; `title`, `subtitle`, `credit`, `source_link` |
 | `test` | `hidden_words`, `folded_words`, `min_nopos_rows` for `test_map.py` |
 
 `when` conditions (all must hold): `"category": [...]`, `"truthy": field`, `"nonzero": field`, `"regex": pattern` on `"field"` (default `where`; `(?i)` for case-blind), `"negate": true`.
 
+## Icons
+
+Give every kind of thing its own `icon`, on the map and in the legend, the way the games' own maps do. Pick one that pictures the thing (a book for a book, a gun for a weapon), or the closest match to the icon the game uses.
+
+- **Shape tells the kind, colour backs it up.** Two kinds never share an icon and differ only in colour; the build warns when they do. Colour alone leaves out a player who cannot tell the colours apart.
+- **Three levels:** a bare icon is an item; the same icon in a square frame is that kind in a second state (held back for later, for example); an icon on a diamond is a place.
+- **Judge it at map size.** Build the page and look at it zoomed out: an icon that blurs into its neighbour gets swapped.
+- An unknown icon name stops the build and lists the names there are. A kind with no icon still draws as a plain circle with its code, and the build says so.
+- `icons.json` holds icons from game-icons.net (CC BY 3.0). The build adds the authors to the page's credit line; keep it there. To add one, copy its path, author and address from that site into `icons.json`.
+
 ## Codes
 
-A code is letter + number and names one item everywhere: on the map, in the list and in chat. Reading-order numbering makes nearby codes nearby on the map; source numbering lets a player check a code against the source guide. Changing either the catalog or the numbering renumbers codes, so a guide fixes its numbering before the player starts marking.
+A code is letter + number and names one item everywhere: on the map (under its icon; where icons crowd, zoom in to see every code), in the list and in chat. Reading-order numbering makes nearby codes nearby on the map; source numbering lets a player check a code against the source guide. Changing either the catalog or the numbering renumbers codes, so a guide fixes its numbering before the player starts marking.

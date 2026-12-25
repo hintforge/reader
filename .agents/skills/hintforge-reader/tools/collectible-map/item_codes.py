@@ -163,9 +163,10 @@ def chips(cfg, present):
                 key = k.get("cat", c["category"])
                 if key in present:
                     out.append(dict(cat=key, letter=c["letter"], name=k["name"], color=_rgb(k.get("color", base)),
-                                    shape=k.get("shape", c.get("shape", "circle"))))
+                                    shape=k.get("shape", c.get("shape", "circle")), icon=k.get("icon", c.get("icon", ""))))
         elif c["category"] in present:
-            out.append(dict(cat=c["category"], letter=c["letter"], name=c["name"], color=base, shape=c.get("shape", "circle")))
+            out.append(dict(cat=c["category"], letter=c["letter"], name=c["name"], color=base, shape=c.get("shape", "circle"),
+                            icon=c.get("icon", "")))
     return out
 
 

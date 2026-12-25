@@ -11,17 +11,18 @@ header{padding:10px 16px;border-bottom:1px solid var(--line)}h1{margin:0 0 3px;f
 .bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);align-items:center}
 .chip,.btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--txt);cursor:pointer;user-select:none;font:inherit;font-size:13px}
 .btn{border-radius:8px;font-weight:600}.btn.on{background:#2e4a7a;border-color:#4a6fb0;color:#fff}
-.chip.off{opacity:.38}.dot{width:14px;height:14px;border-radius:50%;display:inline-block;color:#0a0e16;font:700 9px/14px system-ui;text-align:center}
+.chip.off{opacity:.38}.ico{width:21px;height:21px;flex:none;overflow:visible}.chip .let{color:var(--dim);font-size:11px;font-weight:700}.dot{width:14px;height:14px;border-radius:50%;display:inline-block;color:#0a0e16;font:700 9px/14px system-ui;text-align:center}
 input[type=search]{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--txt);min-width:150px}
 .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
 main{display:grid;grid-template-columns:minmax(0,1fr) __SIDEW__px;grid-template-rows:minmax(0,1fr);flex:1 1 auto;min-height:0}
 #mapwrap{position:relative;overflow:hidden;min-height:0;border-right:1px solid var(--line);background:__MAPBG__}
-svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}svg:active{cursor:grabbing}
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}#svg:active{cursor:grabbing}
 aside{padding:12px 14px;overflow-y:auto;min-height:0;background:var(--panel);overscroll-behavior:contain}
 .row{padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}.row:hover{background:rgba(120,140,180,.14)}
 .grp{margin:12px 0 2px;font-weight:700;font-size:13px}.grp .small{font-weight:400}.grp button{font:inherit;font-size:12px;color:#6ea8ff;background:none;border:0;cursor:pointer;padding:0}
 .code{font-weight:700;display:inline-block;min-width:__CODEW__px}.tk{margin:0 7px 0 0;vertical-align:-2px;cursor:pointer;width:15px;height:15px}#markbtn{margin-top:8px}#detail details{margin-top:6px}#detail summary{cursor:pointer;color:var(--dim);font-size:13px}#detail a{color:#6ea8ff}.ok{color:var(--ok)}
 #detail{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px;height:240px;overflow-y:auto;overscroll-behavior:contain}
+.nopic{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:8px;background:#10141ce6;color:#fff;font-size:13px;pointer-events:none}
 .small{color:var(--dim);font-size:12px}.nopos{color:var(--dim);font-size:11px;font-style:italic}
 @media (max-width:820px){body{height:auto;overflow:auto;display:block}main{display:block}#mapwrap{height:68vh}aside{overflow:visible}}
 </style></head><body>
@@ -37,22 +38,33 @@ aside{padding:12px 14px;overflow-y:auto;min-height:0;background:var(--panel);ove
 <script>
 // Built by the hintforge reader's collectible-map tool (build_map.py) from the guide's collectible_map.json.
 const CATS=__CATS__;
+// Marker icons in use on this page: one path per name, on a 512 x 512 canvas (icons.json).
+const ICONS=__ICONS__;
 const ITEMS=__ITEMS__;
 const LAND=__LAND__, LKIND=__LKIND__;
 const GRID=__GRID__, IMG="__IMG__", IMGSIZE=__IMGSIZE__, VIEWS=__VIEWS__, START=__START__, ZOOM=__ZOOM__;
 const OPT=__OPT__;
 const NS="http://www.w3.org/2000/svg", svg=document.getElementById("svg");
-const colorOf={},shapeOf={}; CATS.forEach(c=>{colorOf[c.cat]=c.color;shapeOf[c.cat]=c.shape});
+const colorOf={},shapeOf={},iconOf={}; CATS.forEach(c=>{colorOf[c.cat]=c.color;shapeOf[c.cat]=c.shape;iconOf[c.cat]=c.icon});
 const on={}; CATS.forEach(c=>on[c.cat]=true); let hideTaken=false, onlyTaken=false, labels=true, q="", sel=null;
 const lon={}; Object.keys(LKIND).forEach(k=>lon[k]=true); let placeNames=true;
 const shownGroups={};
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
 const img=el("image",{href:IMG,x:0,y:0,width:IMGSIZE[0],height:IMGSIZE[1]});
-const gridg=el("g",{}), itemg=el("g",{}), landg=el("g",{});
+// Without its picture the page says so, instead of stretching the browser's broken-image mark over the map.
+img.addEventListener("error",()=>{img.remove();const d=document.createElement("div");d.className="nopic";d.textContent="The map picture is not on this computer ("+IMG+"). The icons are in the right places; ask the guide's reader to fetch the picture, then reload.";document.getElementById("mapwrap").appendChild(d)});
+const defs=el("defs",{});Object.keys(ICONS).forEach(n=>el("path",{id:"ic-"+n,d:ICONS[n]},defs));
+const gridg=el("g",{}), itemg=el("g",{}), landg=el("g",{}), codeg=el("g",{"pointer-events":"none"});
+// An icon is drawn as its own silhouette in the kind's colour with a dark outline, so it reads on light and dark ground.
+const INK="#10141c";
+function drawIcon(n,x,y,s,a,p){return el("use",Object.assign({href:"#ic-"+n,transform:"translate("+(x-s/2)+" "+(y-s/2)+") scale("+s/512+")","paint-order":"stroke","stroke-linejoin":"round"},a),p)}
 let vb={x:0,y:0,w:IMGSIZE[0],h:IMGSIZE[1]};
 function fit(b){const r=svg.getBoundingClientRect(),a=r.width/Math.max(r.height,1);let w=b[2],h=b[3];if(w/h<a)w=h*a;else h=w/a;vb={x:b[0]-(w-b[2])/2,y:b[1]-(h-b[3])/2,w,h};setvb()}
 function setvb(){svg.setAttribute("viewBox",vb.x+" "+vb.y+" "+vb.w+" "+vb.h);drawMap()}
 function k(){return vb.w/Math.max(svg.clientWidth,1)}
+// A crowded map draws its icons smaller when zoomed out and lets them grow to full size as the player zooms in.
+let w0=0;const CROWDED=ITEMS.filter(i=>i.x!==null).length>100;
+function grow(){return CROWDED&&w0?Math.max(.66,Math.min(1,.72+.19*(w0/vb.w-1))):1}
 function drawGrid(){gridg.innerHTML="";if(!GRID)return;const kk=k(),lw=1.6*kk;
  GRID.v.forEach(p=>el("line",{x1:p[0][0],y1:p[0][1],x2:p[1][0],y2:p[1][1],stroke:"#fff","stroke-opacity":.28,"stroke-width":lw},gridg));
  GRID.h.forEach(p=>el("line",{x1:p[0][0],y1:p[0][1],x2:p[1][0],y2:p[1][1],stroke:"#fff","stroke-opacity":.28,"stroke-width":lw},gridg));
@@ -61,29 +73,51 @@ function drawGrid(){gridg.innerHTML="";if(!GRID)return;const kk=k(),lw=1.6*kk;
 function groupName(i){return i.group_hidden&&!shownGroups[i.group]?i.group:i.group_real}
 function openWhere(i){return i.wt?"":i.where}
 function visible(i){return on[i.cat]&&!(hideTaken&&i.taken)&&!(onlyTaken&&!i.taken)&&(!q||[i.code,i.cell,i.group&&groupName(i),openWhere(i),i.short,i.anchor,i.cat,i.cat_name].filter(Boolean).join(" ").toLowerCase().includes(q))}
-function drawLand(){landg.innerHTML="";if(!LAND.length)return;const kk=k(),s=21*kk;
- LAND.forEach(p=>{if(!lon[p.kind])return;const K=LKIND[p.kind],gg=el("g",{style:"cursor:pointer"},landg);
+let landBoxes=[];
+function drawLand(){landg.innerHTML="";landBoxes=[];if(!LAND.length)return;const kk=k(),s=21*kk*grow(),named=[];
+ LAND.forEach(p=>{if(!lon[p.kind])return;landBoxes.push([p.x-s*.6,p.y-s*.6,p.x+s*.6,p.y+s*.6]);
+  const K=LKIND[p.kind],gg=el("g",{style:"cursor:pointer"},landg);
   el("polygon",{points:(p.x)+","+(p.y-s)+" "+(p.x+s)+","+p.y+" "+p.x+","+(p.y+s)+" "+(p.x-s)+","+p.y,fill:K.fill,stroke:"#fff","stroke-width":2.2*kk},gg);
-  const t=el("text",{x:p.x,y:p.y+4.6*kk,"text-anchor":"middle","font-size":15*kk,"font-weight":800,fill:K.txt,"pointer-events":"none"},gg);t.textContent=K.letter;
-  if(placeNames){const nm=el("text",{x:p.x,y:p.y+s+14.5*kk,"text-anchor":"middle","font-size":13.5*kk,"font-weight":700,fill:"#fff",stroke:"#000","stroke-width":3.2*kk,"paint-order":"stroke","pointer-events":"none"},gg);nm.textContent=p.name}
-  gg.__land=p})}
+  if(K.icon)drawIcon(K.icon,p.x,p.y,s*1.1,{fill:K.txt},gg);
+  else{const t=el("text",{x:p.x,y:p.y+4.6*kk,"text-anchor":"middle","font-size":15*kk,"font-weight":800,fill:K.txt,"pointer-events":"none"},gg);t.textContent=K.letter}
+  gg.__land=p;named.push([p,gg])});
+ // Names go in after every diamond is placed; one that would cover another name or another diamond waits for a closer zoom.
+ if(placeNames)named.forEach(([p,gg])=>{const w=p.name.length*7.4*kk,b=[p.x-w/2,p.y+s+2*kk,p.x+w/2,p.y+s+17*kk];
+  if(landBoxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return;landBoxes.push(b);
+  const nm=el("text",{x:p.x,y:p.y+s+14.5*kk,"text-anchor":"middle","font-size":13.5*kk,"font-weight":700,fill:"#fff",stroke:"#000","stroke-width":3.2*kk,"paint-order":"stroke","pointer-events":"none"},gg);nm.textContent=p.name})}
 function pickLand(p){sel=null;const K=LKIND[p.kind];
  document.getElementById("detail").innerHTML='<b>'+esc(p.name)+'</b> &middot; '+esc(K.title)+(p.cell?'<br>Grid '+p.cell:'')+(p.detail?' &middot; '+esc(p.detail):'');drawMap()}
 function draw(){drawMap();drawList()}
-function drawMap(){drawGrid();drawLand();itemg.innerHTML="";const kk=k(),r=12*kk;
+function drawMap(){drawGrid();drawLand();itemg.innerHTML="";codeg.innerHTML="";const kk=k(),r=12*kk*grow(),codes=[];
  ITEMS.forEach(i=>{if(i.x===null||!visible(i))return;let x=i.x,y=i.y;
   // An item that belongs to another (a chest inside a challenge area) sits on a small arc above it, one slot per kind.
-  if(i.orbit!==undefined){const a=-Math.PI/2+i.orbit*0.75;x+=Math.cos(a)*r*2.3;y+=Math.sin(a)*r*2.3}
+  if(i.orbit!==undefined){const a=-Math.PI/2+i.orbit*0.75;const far=iconOf[i.cat]?3.9:2.3;x+=Math.cos(a)*r*far;y+=Math.sin(a)*r*far}
   const gg=el("g",{style:"cursor:pointer"},itemg);
   const sa={fill:colorOf[i.cat],stroke:i.taken?"#5ae678":(sel===i?"#fff":"#000a"),"stroke-width":(i.taken||sel===i?3.2:1.4)*kk};
   if(i.approx)sa["stroke-dasharray"]=(4*kk)+" "+(3*kk);
   const rr=r*(i.scale||1);
-  if(shapeOf[i.cat]==="square")el("rect",Object.assign({x:x-rr*.92,y:y-rr*.92,width:rr*1.84,height:rr*1.84,rx:rr*.25},sa),gg);
+  const ic=iconOf[i.cat];
+  if(ic){const s=rr*2.5,framed=shapeOf[i.cat]==="square",h=s*(framed?.62:.54);
+   el("rect",{x:x-h,y:y-h,width:2*h,height:2*h,rx:h*.3,fill:framed?INK:"transparent","fill-opacity":framed?.86:1,stroke:framed?colorOf[i.cat]:"none","stroke-width":1.6*kk},gg);
+   if(i.approx)el("circle",{cx:x,cy:y,r:s*.68,fill:"none",stroke:"#fff","stroke-width":1.5*kk,"stroke-dasharray":(4*kk)+" "+(3*kk),"pointer-events":"none"},gg);
+   if(sel===i)drawIcon(ic,x,y,s,{fill:"#fff",stroke:"#fff","stroke-width":130},gg);
+   drawIcon(ic,x,y,s*(framed?.86:1),{fill:colorOf[i.cat],stroke:INK,"stroke-width":46,opacity:i.taken&&sel!==i?.6:1},gg);
+   codes.push([i,x,i.orbit===undefined?y+h:y-h-11*kk,y])}
+  else if(shapeOf[i.cat]==="square")el("rect",Object.assign({x:x-rr*.92,y:y-rr*.92,width:rr*1.84,height:rr*1.84,rx:rr*.25},sa),gg);
   else el("circle",Object.assign({cx:x,cy:y,r:rr},sa),gg);
-  if(labels){const t=el("text",{x:x,y:y+(i.code.length>3?3.6:3.8)*kk,"text-anchor":"middle","font-size":(i.code.length>3?8.5:10.5)*kk,"font-weight":700,fill:"#0a0e16","pointer-events":"none"},gg);t.textContent=i.code}
+  if(labels&&!ic){const t=el("text",{x:x,y:y+(i.code.length>3?3.6:3.8)*kk,"text-anchor":"middle","font-size":(i.code.length>3?8.5:10.5)*kk,"font-weight":700,fill:"#0a0e16","pointer-events":"none"},gg);t.textContent=i.code}
   if(i.taken){const bx=x+rr*.78,by=y-rr*.78;el("circle",{cx:bx,cy:by,r:rr*.55,fill:"#1f9a43",stroke:"#fff","stroke-width":1.2*kk,"pointer-events":"none"},gg);
    const c=el("text",{x:bx,y:by+rr*.24,"text-anchor":"middle","font-size":rr*.8,"font-weight":900,fill:"#fff","pointer-events":"none"},gg);c.textContent="✓"}
-  gg.__item=i})}
+  gg.__item=i});
+ if(labels)drawCodes(codes,kk)}
+// Codes sit under their icons. Where icons crowd together only the codes that fit are written; zooming in brings the rest.
+function drawCodes(codes,kk){const put=landBoxes.slice(),fs=11*kk,m=9*kk*grow();codes.sort((a,b)=>(b[0]===sel)-(a[0]===sel));
+ codes.forEach(([i,x,y])=>{const w=i.code.length*7*kk,b=[x-w/2,y,x+w/2,y+fs];
+  if(i!==sel&&(put.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])||codes.some(([j,u,v,c])=>j!==i&&b[0]<u+m&&b[2]>u-m&&b[1]<c+m&&b[3]>c-m)))return;put.push(b);
+  const t=el("text",{x:x,y:y+fs*.92,"text-anchor":"middle","font-size":fs,"font-weight":700,fill:"#fff",stroke:"#000","stroke-width":2.8*kk,"paint-order":"stroke"},codeg);t.textContent=i.code})}
+function chipIcon(n,fill,frame){return'<svg class="ico" viewBox="0 0 512 512" aria-hidden="true">'+(frame?'<rect x="-20" y="-20" width="552" height="552" rx="90" fill="'+INK+'" stroke="'+fill+'" stroke-width="34"/>':'')
+ +'<use href="#ic-'+n+'" fill="'+fill+'" stroke="'+INK+'" stroke-width="46" stroke-linejoin="round" paint-order="stroke"'+(frame?' transform="translate(51 51) scale(.8)"':'')+'/></svg>'}
+function placeIcon(K){return'<svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 -30L542 256 256 542 -30 256z" fill="'+K.fill+'" stroke="'+INK+'" stroke-width="24"/><use href="#ic-'+K.icon+'" fill="'+K.txt+'" transform="translate(116 116) scale(.55)"/></svg>'}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}
 function rowText(i){if(i.short)return i.short;const w=openWhere(i);if(w)return OPT.rowmax&&w.length>OPT.rowmax?w.slice(0,OPT.rowmax-2)+"...":w;if(i.where)return "(location text folded: names "+i.why+")";return i.anchor||""}
 // The list is rebuilt only on filter changes and marks, never on zoom or pan, and it keeps its scroll position.
@@ -101,6 +135,10 @@ function drawList(){const A=document.querySelector("aside"),keep=A.scrollTop,fra
   d.onclick=()=>pick(i,true);frag.appendChild(d)});
  document.getElementById("count").textContent=n+" items shown";
  document.getElementById("list").replaceChildren(frag);A.scrollTop=keep}
+// A fixed fact the config gives an item by its name (what it does once found), folded when the config says it gives something away.
+function effect(i){const E=(OPT.effects||{})[i.cat],f=E&&E.by_name[i.name];if(!f)return"";
+ return(f.fold?'<details><summary>'+esc(E.label)+' ('+esc(f.fold)+' - click to show)</summary>'+esc(f.text)+'</details>':'<br><b>'+esc(E.label)+':</b> '+esc(f.text))
+  +(E.tail?'<div class="small">'+esc(E.tail)+'</div>':'')}
 // Text above the player's spoiler settings is folded: shown only when clicked.
 function gated(label,text,t,why){return t>0?'<details><summary>'+label+' (names '+(why||"an enemy")+' - click to show)</summary>'+esc(text)+'</details>':'<details'+(label==="Location"?' open':'')+'><summary>'+label+'</summary>'+esc(text)+'</details>'}
 function pick(i,center){sel=i;
@@ -115,6 +153,7 @@ function pick(i,center){sel=i;
   +'<br>'+line2.join(' &middot; ')+(i.taken?' &middot; <span class="ok">taken</span>':"")
   +(i.x===null?'<br><span class="small">No spot on this map'+(i.nopos?' ('+esc(i.nopos)+')':'')+'</span>':(i.approx?'<br><span class="small">Map spot is approximate</span>':''))
   +loc
+  +effect(i)
   +(i.note?gated(OPT.noteLabel,i.note,i.nt):'')
   +(i.window?'<div class="small">When: '+esc(i.window)+'</div>':'')
   +(i.file?'<div class="small"><a href="'+i.file+'" target="_blank">Guide entry: '+esc(i.file.replace("../",""))+'</a></div>':'')
@@ -123,7 +162,7 @@ function pick(i,center){sel=i;
  document.getElementById("markbtn").onclick=()=>toggle(i);
  if(center&&i.x!==null){vb.x=i.x-vb.w/2;vb.y=i.y-vb.h/2;setvb()}else drawMap()}
 const bar=document.getElementById("bar"),bar2=document.getElementById("bar2"),chips={};
-CATS.forEach(c=>{const s=document.createElement("span");s.className="chip";s.innerHTML='<span class="dot" style="background:'+c.color+(c.shape==="square"?';border-radius:3px':'')+'">'+c.letter+'</span>'+esc(c.name.split(' (')[0]);
+CATS.forEach(c=>{const s=document.createElement("span");s.className="chip";s.innerHTML=(c.icon?chipIcon(c.icon,c.color,c.shape==="square"):'<span class="dot" style="background:'+c.color+(c.shape==="square"?';border-radius:3px':'')+'">'+c.letter+'</span>')+esc(c.name.split(' (')[0])+(c.icon?' <span class="let">'+c.letter+'</span>':'');
  s.onclick=()=>{on[c.cat]=!on[c.cat];s.classList.toggle("off",!on[c.cat]);draw()};chips[c.cat]=s;bar.appendChild(s)});
 function setAll(v){CATS.forEach(c=>{on[c.cat]=v;chips[c.cat].classList.toggle("off",!v)});draw()}
 function btn(txt,fn){const b=document.createElement("button");b.className="btn";b.textContent=txt;b.onclick=()=>{fn(b)};bar2.appendChild(b);return b}
@@ -133,7 +172,8 @@ const bt=btn("Hide taken",b=>{hideTaken=!hideTaken;if(hideTaken){onlyTaken=false
 const bo=btn("Only taken",b=>{onlyTaken=!onlyTaken;if(onlyTaken){hideTaken=false;bt.classList.remove("on")}b.classList.toggle("on",onlyTaken);draw()});
 const sep=document.createElement("span");sep.className="sep";bar2.appendChild(sep);
 btn("Codes on/off",b=>{labels=!labels;draw()});
-Object.keys(LKIND).forEach(kd=>{const b=btn(LKIND[kd].label,b=>{lon[kd]=!lon[kd];b.classList.toggle("on",lon[kd]);draw()});b.classList.add("on")});
+Object.keys(LKIND).forEach(kd=>{const b=btn(LKIND[kd].label,b=>{lon[kd]=!lon[kd];b.classList.toggle("on",lon[kd]);draw()});b.classList.add("on");
+ if(LKIND[kd].icon){b.style.cssText="display:inline-flex;align-items:center;gap:7px";b.insertAdjacentHTML("afterbegin",placeIcon(LKIND[kd]))}});
 if(LAND.length)btn("Place names",b=>{placeNames=!placeNames;draw()});
 VIEWS.forEach(v=>btn(v.label,()=>fit(v.box)));
 btn("Clear selection",()=>{sel=null;document.getElementById("detail").innerHTML='<span class="small">Click an item on the map or in the list.</span>';draw()});
@@ -186,5 +226,5 @@ async function pull(){if(!TOKEN){syncText();return}
   Object.keys(pending).forEach(push);if(ch)redraw()}catch(e){live=false}syncText()}
 if(saved&&Array.isArray(saved.taken)&&String(saved.as_of||"")>=String(OPT.asOf||"")){const s=new Set(saved.taken);ITEMS.forEach(i=>{i.taken=s.has(i.id)})}
 ITEMS.forEach(i=>{if(i.id in pending)i.taken=pending[i.id]});
-fit(START);drawList();syncText();pull();setInterval(pull,5000);
+fit(START);w0=vb.w;drawMap();drawList();syncText();pull();setInterval(pull,5000);
 </script></body></html>

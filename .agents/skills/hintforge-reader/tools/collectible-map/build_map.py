@@ -3,7 +3,7 @@
     python build_map.py <guide dir>                    # reads <guide>/extract_tools/collectible_map.json
     python build_map.py <guide dir> --out <page.html>  # write somewhere else (the picture path is made relative to it)
 
-The page: the real map picture with pan and zoom, category chips, show all / hide all / hide taken / only taken, codes
+The page: the real map picture with pan and zoom, an icon of its own for every kind of item (icons.json), category chips, show all / hide all / hide taken / only taken, codes
 on or off, search, and the item list beside the map. Clicking a dot only selects it and shows its entry; marking
 happens only in the side panel (the "Mark taken" button and the list tick boxes), so a stray click while panning never
 marks anything. The list is never rebuilt on zoom or pan, so it keeps its scroll. Each mark is kept in browser storage
@@ -29,6 +29,35 @@ sys.path.insert(0, str(HERE))
 import item_codes as ic  # noqa: E402
 
 TEMPLATE = HERE / "map_page.html"
+ICONS = HERE / "icons.json"
+
+
+def icon_set(cats, lkind):
+    """The icons this page uses and the credit line naming their authors. An unknown icon or shape name stops the build;
+    a kind with no icon is named, because a plain circle leaves colour alone to tell kinds apart."""
+    lib = json.loads(ICONS.read_text(encoding="utf-8"))["icons"]
+    used = sorted({c["icon"] for c in cats if c["icon"]} | {k["icon"] for k in lkind.values() if k["icon"]})
+    bad = [n for n in used if n not in lib]
+    if bad:
+        raise SystemExit("unknown icon in the config: %s. Icons in icons.json: %s" % (", ".join(bad), ", ".join(sorted(lib))))
+    shapes = sorted({c["shape"] for c in cats} - {"circle", "square"})
+    if shapes:
+        raise SystemExit("unknown shape in the config: %s (circle or square)" % ", ".join(shapes))
+    plain = [c["cat"] for c in cats if not c["icon"]] + [k["title"] for k in lkind.values() if not k["icon"]]
+    if plain:
+        print("WARNING: no icon set for: %s. Give each kind its own `icon` (catalog_schema.md, Icons)" % ", ".join(plain))
+    by_look = {}
+    for c in cats:
+        if c["icon"]:
+            by_look.setdefault((c["icon"], c["shape"]), []).append(c["cat"])
+    for (n, _), who in by_look.items():
+        if len(who) > 1:
+            print("WARNING: %s all use the icon %s" % (", ".join(who), n))
+    names = sorted({lib[n]["author"] for n in used})
+    who = " and ".join(filter(None, [", ".join(names[:-1]), names[-1]])) if names else ""
+    credit = (' Marker icons: %s, <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, '
+              '<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, recoloured.' % who) if used else ""
+    return {n: lib[n]["d"] for n in used}, credit
 
 
 def landmarks(cfg):
@@ -58,7 +87,8 @@ def landmarks(cfg):
         if cfg.get("grid"):
             row["cell"] = ic.cell(cfg, lng, lat)
         out.append(row)
-    lkind = {k["kind"]: dict(label=k["label"], letter=k["letter"], fill=k["fill"], txt=k["txt"], title=k["title"]) for k in L["kinds"]}
+    lkind = {k["kind"]: dict(label=k["label"], letter=k["letter"], fill=k["fill"], txt=k["txt"], title=k["title"],
+                             icon=k.get("icon", "")) for k in L["kinds"]}
     return out, lkind
 
 
@@ -138,13 +168,16 @@ def build(cfg, out=None):
         data.append(row)
     cats = ic.chips(cfg, {d["cat"] for d in data})
     land, lkind = landmarks(cfg)
+    icons, icon_credit = icon_set(cats, lkind)
     grid = grid_lines(cfg)
     im = cfg["image"]
     size = im["size"]
     img_path = ic.gpath(cfg, im["file"])
     try:
         from PIL import Image
-        if img_path.exists():
+        if not img_path.exists():
+            print("WARNING: map picture missing: %s (the page will say so instead of showing a map)" % img_path)
+        else:
             real = list(Image.open(img_path).size)
             if real != list(size):
                 print("WARNING: %s is %s, config says %s" % (img_path.name, real, size))
@@ -169,11 +202,13 @@ def build(cfg, out=None):
                whereLabel={c["category"]: c["where_label"] for c in cfg["categories"] if c.get("where_label")},
                noteLabel=cfg.get("guide_entries", {}).get("notes", {}).get("label", "How to find it"),
                sourceLink=t.get("source_link", ""), asOf=st.get("as_of", ""))
+    if cfg.get("effects"):
+        opt["effects"] = cfg["effects"]
     sty = cfg.get("style", {})
     rep = {
-        "__TITLE__": t.get("title", "Collectible map"), "__SUBTITLE__": t.get("subtitle", ""), "__CREDIT__": t.get("credit", ""),
+        "__TITLE__": t.get("title", "Collectible map"), "__SUBTITLE__": t.get("subtitle", ""), "__CREDIT__": t.get("credit", "") + icon_credit,
         "__SIDEW__": str(sty.get("sidebar_width", 340)), "__MAPBG__": sty.get("map_bg", "#161f2b"), "__CODEW__": str(sty.get("code_min_width", 38)),
-        "__CATS__": json.dumps(cats), "__ITEMS__": json.dumps(data, ensure_ascii=False),
+        "__CATS__": json.dumps(cats), "__ICONS__": json.dumps(icons), "__ITEMS__": json.dumps(data, ensure_ascii=False),
         "__LAND__": json.dumps(land, ensure_ascii=False), "__LKIND__": json.dumps(lkind), "__GRID__": json.dumps(grid),
         "__IMG__": href, "__IMGSIZE__": json.dumps(size), "__VIEWS__": json.dumps(views), "__START__": json.dumps(start),
         "__ZOOM__": json.dumps(cfg.get("zoom_limits", [140, 7000])), "__OPT__": json.dumps(opt, ensure_ascii=False),

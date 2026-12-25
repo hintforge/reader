@@ -4,6 +4,15 @@ All notable, user-visible changes to the hintforge reader land here.
 
 ## Unreleased
 
+### Collectible map: an icon for every kind of thing (framework v138)
+
+- `tools/collectible-map/`: each category and each kind of place takes an `icon` from the new `icons.json` (56 icons from game-icons.net, CC BY 3.0; the page's credit line names their authors). The map and the legend draw that icon in the category's colour with a dark outline, where every kind used to be a coloured circle or square. A square frame marks the same kind in a second state; places keep their diamond, now with an icon in it.
+- Codes sit under the icons. Codes and place names that would cover a neighbour wait for a closer zoom, and a crowded map draws its icons smaller when zoomed out.
+- `build_map.py` stops on an unknown icon or shape name, and warns about a kind with no icon and about two kinds that share one. A category without an `icon` still draws as a plain circle, so existing configs keep working.
+- When the map picture is missing, the page says so and the build warns. Before, the browser's broken-image mark was stretched over the map.
+- New optional `effects` block in `collectible_map.json`: a fixed fact shown in an item's detail, folded when it gives something away.
+- `catalog_schema.md`: new "Icons" section.
+
 ### Turns close on the answer; saves are silent; headings are gated like claims (framework v137)
 
 - `persona_universal.md`, `persistence.md` and `SKILL.md`: when tool calls follow a player's question, the last message of the turn carries the answer, never a report on the save. A save is mentioned only when it failed or the player asked for it.

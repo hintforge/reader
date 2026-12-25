@@ -50,6 +50,9 @@ def icon_set(cats, lkind):
     for c in cats:
         if c["icon"]:
             by_look.setdefault((c["icon"], c["shape"]), []).append(c["cat"])
+    for k in lkind.values():
+        if k["icon"]:
+            by_look.setdefault((k["icon"], "diamond"), []).append(k["title"])
     for (n, _), who in by_look.items():
         if len(who) > 1:
             print("WARNING: %s all use the icon %s" % (", ".join(who), n))

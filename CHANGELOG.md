@@ -4,6 +4,10 @@ All notable, user-visible changes to the hintforge reader land here.
 
 ## Unreleased
 
+### Collectible map: the shared-icon warning covers places (framework v141)
+
+- `build_map.py` also warns when two kinds of place share an icon; before, it compared only item categories.
+
 ### Collectible map: an icon for every kind of thing (framework v138)
 
 - `tools/collectible-map/`: each category and each kind of place takes an `icon` from the new `icons.json` (56 icons from game-icons.net, CC BY 3.0; the page's credit line names their authors). The map and the legend draw that icon in the category's colour with a dark outline, where every kind used to be a coloured circle or square. A square frame marks the same kind in a second state; places keep their diamond, now with an icon in it.
